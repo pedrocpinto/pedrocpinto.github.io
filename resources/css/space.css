@@ -7,7 +7,9 @@
 }
 
 .hero, footer { background: var(--night); color: #fff; }
-.hero > :is(.photo, .air) { position: absolute; width: min(22vw, 38vh); right: calc(var(--pad) + 5vw); bottom: 24vh; aspect-ratio: 1; object-position: 50% 12%; }
+.hero { --portrait: min(19vw, 33vh); }
+.hero > :is(.photo, .air, .rings) { position: absolute; width: var(--portrait); right: calc(var(--portrait) * 0.55 + 1.5vw); bottom: 23vh; aspect-ratio: 1; object-position: 50% 54%; }
+.rings { overflow: visible; pointer-events: none; }
 /* Lit by the sun at the lower right, night on the far side, with a thin glowing atmosphere */
 .air {
 	border-radius: 50%;
@@ -19,11 +21,86 @@
 	pointer-events: none;
 }
 .stop h2, .hello { color: var(--coral); }
-.work { background: #fff; }
 /* Dark outline, so yellow symbols stand out on gold */
 .team :is(.sign, .mover) { filter: drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night)); }
 .log .bad { color: #ff7a66; }
 
 @media (max-width: 44rem) {
-	.hero > :is(.photo, .air) { position: absolute; width: min(44vw, 21vh); right: 14vw; bottom: 17rem; }
+	.hero { --portrait: min(43vw, 21vh); }
+	.hero > :is(.photo, .air, .rings) { right: calc(50% - var(--portrait) / 2); bottom: 17rem; }
+}
+
+/* What I work on: a launch control room, one wall screen per area */
+.work { overflow: clip; padding-bottom: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, #3a2c10, #15110a 75%); color: #fff; }
+.work h2 { color: var(--coral); }
+.areas { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 1.75rem; align-items: center; perspective: 90rem; }
+.areas li, .areas li:last-child {
+	position: relative;
+	display: block;
+	padding: 1.25rem 1.5rem 1.5rem;
+	border: 6px solid #2b2618;
+	border-radius: 0.75rem;
+	background: #07070c;
+	box-shadow: 0 0 0 1px #6b5524, 0 0 3.5rem rgba(245, 184, 46, 0.22);
+}
+.areas li:first-child { transform: rotateY(16deg); transform-origin: 100% 50%; }
+.areas li:last-child { transform: rotateY(-16deg); transform-origin: 0 50%; }
+.areas h3 { font-size: clamp(1.5rem, 2.3vw, 2.5rem); line-height: 1.15; }
+.areas p { margin-top: 0.75rem; font-size: 1.125rem; line-height: 1.4; }
+.areas li:focus-visible { outline-color: var(--coral); }
+
+.screen { display: block; width: 100%; margin-bottom: 1rem; fill: none; stroke: var(--coral); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: opacity 0.25s ease-out; }
+.screen .dim { stroke: #80662c; }
+.screen .grid { stroke: #2a2414; stroke-width: 1; }
+.screen :is(.ok, .beam) { stroke: var(--done); }
+.screen .nodes circle { fill: #07070c; }
+.lamp { fill: var(--done); stroke: none; }
+.rollers { stroke-width: 9; stroke-dasharray: 0 20; }
+.now { stroke: var(--sky); stroke-width: 1.5; opacity: 0; }
+.knob { fill: var(--coral); }
+.client { stroke: #80662c; }
+.c1 { stroke: var(--sky); }
+
+.consoles { display: block; width: calc(100% + 2 * var(--pad)); height: clamp(7rem, 13vw, 13rem); margin: 2.5rem calc(-1 * var(--pad)) 0; fill: #050508; stroke: #6b5524; stroke-width: 1.5; }
+.desk-screen { fill: #6b5119; stroke: var(--coral); }
+.headset { fill: none; stroke: #a98632; stroke-width: 4; }
+.ear { fill: #a98632; stroke: none; }
+.consoles .buttons { stroke: var(--coral); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 22 0 22 0 70; }
+
+/* With a mouse, the explanation takes the place of the picture */
+@media (hover: hover) and (pointer: fine) {
+	.areas p { position: absolute; inset: 1.5rem 1.5rem auto; margin: 0; font-size: clamp(1rem, 1.4vw, 1.25rem); transform: translateY(0.75rem); }
+	.areas li:is(:hover, :focus-visible) h3 { transform: none; }
+	.areas li:is(:hover, :focus-visible) .screen { opacity: 0.12; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.belt { animation: belt 3s linear infinite; }
+	.rollers { animation: rollers 0.75s linear infinite; }
+	.lamp, .beam { animation: scan 3s linear infinite; }
+	.sweep { animation: sweep 9s linear infinite; }
+	.now { opacity: 1; animation: now 9s linear infinite; }
+	.client { animation: client 9s linear infinite; }
+	.c2 { animation-delay: -6s; }
+	.c3 { animation-delay: -3s; }
+	.knob { animation: 9s ease-in-out infinite; }
+	.k1 { --a: -30px; --b: 24px; --c: -8px; }
+	.k2 { --a: 18px; --b: -34px; --c: 34px; }
+	.k3 { --a: -6px; --b: 12px; --c: -36px; }
+	.k4 { --a: 34px; --b: -14px; --c: 8px; }
+	.k5 { --a: -20px; --b: 34px; --c: 16px; }
+	.knob { animation-name: knob; }
+}
+@keyframes belt { to { transform: translateX(80px); } }
+@keyframes rollers { to { transform: translateX(20px); } }
+@keyframes scan { 0%, 40%, 100% { opacity: 0.2; } 55%, 85% { opacity: 1; } }
+@keyframes sweep { from { transform: scaleX(0); } 80%, to { transform: none; } }
+@keyframes now { from { transform: none; opacity: 1; } 80% { transform: translateX(400px); opacity: 1; } 81%, to { transform: translateX(400px); opacity: 0; } }
+@keyframes client { 0%, 32% { stroke: var(--sky); } 34%, 98% { stroke: #80662c; } to { stroke: var(--sky); } }
+@keyframes knob { 0%, 30% { transform: translateY(var(--a)); } 36%, 63% { transform: translateY(var(--b)); } 69%, 96% { transform: translateY(var(--c)); } to { transform: translateY(var(--a)); } }
+
+@media (max-width: 66rem) {
+	.areas { grid-template-columns: 1fr; max-width: 34rem; margin: 0 auto; }
+	.areas li:is(:first-child, :last-child) { transform: none; }
+	.areas h3 { font-size: 1.75rem; }
 }

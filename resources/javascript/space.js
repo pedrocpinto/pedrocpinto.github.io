@@ -143,9 +143,18 @@ function drawSun(ctx, x, y, r) {
 	ctx.beginPath(); ctx.arc(x, y, r, 0, TURN); ctx.fill();
 }
 
-/* Hero: a sun in the corner, and the portrait is one of the planets going around it */
+/* Hero: a sun in the corner, and the portrait is the ringed planet going around it */
 function outline() { return 1; }
-photo.after(Object.assign(document.createElement('span'), { className: 'air' }));
+
+// Units are the portrait's radius. The far side is a whole ring, hidden by the portrait; the near side passes in front.
+const RINGS = [[1.6, 0.1, '#ffeab8'], [1.82, 0.16, '#d99f2a'], [2.06, 0.05, '#cfc8b8']];
+const ringSide = (near) => `<svg class="rings" viewBox="-1 -1 2 2" aria-hidden="true"><g transform="rotate(-17)" fill="none">${RINGS.map(([rx, width, color]) => {
+	const ry = rx * 0.46;
+	return `<path d="M${rx} 0A${rx} ${ry} 0 0 1 ${-rx} 0${near ? '' : `A${rx} ${ry} 0 0 1 ${rx} 0`}" stroke="${color}" stroke-width="${width}"/>`;
+}).join('')}</g></svg>`;
+photo.insertAdjacentHTML('beforebegin', ringSide(false));
+photo.insertAdjacentHTML('afterend', `<span class="air"></span>${ringSide(true)}`);
+const portraitParts = document.querySelectorAll('.hero > :is(.photo, .air, .rings)');
 
 function drawHero() {
 	const { ctx, w, h } = fit(hero);
@@ -165,16 +174,17 @@ function drawHero() {
 
 	const sun = { x: w * (narrow ? 1.04 : 1), y: h * (narrow ? 1.03 : 1.04), r: Math.min(w, h) * 0.17 };
 	const reach = (x, y) => Math.hypot(x - sun.x, y - sun.y);
-	const portrait = reach(photo.offsetLeft + photo.offsetWidth / 2, photo.offsetTop + photo.offsetHeight / 2);
-	const ringed = { x: w * (narrow ? 0.2 : 0.5), y: h * (narrow ? 0.62 : 0.87), r: Math.min(w, h) * (narrow ? 0.09 : 0.085) };
-	// Where it would sit behind the job title, move it above
-	const foot = document.querySelector('.hero-foot');
-	if (!narrow && ringed.x - ringed.r * 2.1 < 482) ringed.y = foot.offsetTop - ringed.r * 1.6;
-	const middle = reach(ringed.x, ringed.y), outer = middle * 1.36;
+	const home = { x: photo.offsetLeft + photo.offsetWidth / 2, y: photo.offsetTop + photo.offsetHeight / 2 };
+	const portrait = reach(home.x, home.y), inner = portrait * 0.66, outer = portrait * 1.36;
+
+	// The portrait sways along its orbit, so it never leaves the screen
+	const angle = Math.atan2(home.y - sun.y, home.x - sun.x) + Math.sin(drift * 0.012) * 0.05;
+	const move = `translate(${sun.x + Math.cos(angle) * portrait - home.x}px, ${sun.y + Math.sin(angle) * portrait - home.y}px)`;
+	for (const part of portraitParts) part.style.transform = move;
 
 	ctx.strokeStyle = 'rgba(245, 184, 46, 0.45)';
 	ctx.lineWidth = 1.5;
-	for (const orbit of [portrait, middle, outer]) {
+	for (const orbit of [inner, portrait, outer]) {
 		ctx.beginPath();
 		ctx.arc(sun.x, sun.y, orbit, 0, TURN);
 		ctx.stroke();
@@ -183,15 +193,12 @@ function drawHero() {
 
 	// Several per orbit, so one is usually passing through the visible quarter
 	const unit = Math.min(w, h);
-	[[BANDED, middle, 0.026, 0.0011, 4.35], [ROCKY, outer, 0.034, 0.0007, 3.75], [ROCKY, portrait, 0.012, 0.0024, 3.3]].forEach(([sprite, orbit, size, speed, start]) => {
+	[[BANDED, inner, 0.026, 0.0011, 4.35], [ROCKY, outer, 0.034, 0.0007, 3.75], [ROCKY, portrait, 0.012, 0.0024, 3.3]].forEach(([sprite, orbit, size, speed, start]) => {
 		for (let i = 0; i < 3; i++) {
 			const a = start + drift * speed + i * TURN / 3;
 			drawPlanet(ctx, sprite, sun.x + Math.cos(a) * orbit, sun.y + Math.sin(a) * orbit, unit * size);
 		}
 	});
-
-	const [nx, ny] = shift(1.4);
-	drawPlanet(ctx, GOLDEN, ringed.x + nx, ringed.y + ny, ringed.r, true);
 
 	if (lens.power > 0.01) {
 		ctx.globalAlpha = lens.power;
@@ -205,6 +212,114 @@ function drawHero() {
 		ctx.beginPath(); ctx.arc(px, py, 30, 0, TURN); ctx.fill();
 		ctx.globalAlpha = 1;
 	}
+}
+
+/* An astronaut with a flag on each planet, one per stop */
+const FLAGS = [
+	['#8c1d24', (c) => {
+		// Universidade do Minho
+		c.strokeStyle = '#fff';
+		c.lineWidth = 0.19;
+		c.lineCap = 'round';
+		c.stroke(new Path2D('M0-.86V-.6M0 .25V.86M-.75-.43L-.24-.14M.75-.43L.24-.14M-.75 .43L-.52 .3M.75 .43L.52 .3'));
+	}],
+	['#fff', (c) => {
+		// Bosch
+		const side = Math.acos(0.32 / 0.68);
+		c.strokeStyle = '#111';
+		c.lineWidth = 0.12;
+		c.beginPath(); c.arc(0, 0, 0.93, 0, TURN); c.stroke();
+		c.beginPath(); c.arc(0, 0, 0.68, -side, side); c.closePath(); c.stroke();
+		c.beginPath(); c.arc(0, 0, 0.68, Math.PI - side, Math.PI + side); c.closePath(); c.stroke();
+		c.stroke(new Path2D('M-.32-.27H.32M-.32 .27H.32'));
+	}],
+	['#fff', (c) => {
+		// Sword Health
+		c.scale(1 / 32, 1 / 32);
+		c.translate(-16.6, -33.5);
+		const ring = c.createLinearGradient(28.9, 8.3, -20.7, 56);
+		ring.addColorStop(0.12, '#3192d0');
+		ring.addColorStop(0.27, '#6966ac');
+		ring.addColorStop(0.43, '#ec5f74');
+		ring.addColorStop(1, '#f05863');
+		c.strokeStyle = ring;
+		c.lineWidth = 6;
+		c.beginPath(); c.arc(16.6, 20.6, 13.6, 0, TURN); c.stroke();
+		const ball = c.createRadialGradient(30.7, 45.2, 0, 30.7, 45.2, 29);
+		ball.addColorStop(0.18, '#6966ac');
+		ball.addColorStop(0.66, '#e06971');
+		ball.addColorStop(1, '#ff5460');
+		c.fillStyle = ball;
+		c.beginPath(); c.arc(16.6, 52, 11, 0, TURN); c.fill();
+	}],
+].map(([color, symbol]) => {
+	const canvas = Object.assign(document.createElement('canvas'), { width: 288, height: 192 });
+	const c = canvas.getContext('2d');
+	c.fillStyle = color;
+	c.fillRect(0, 0, 288, 192);
+	c.translate(144, 96);
+	c.scale(80, 80);
+	symbol(c);
+	return canvas;
+});
+
+function drawAstronaut(ctx, x, y, r, flag, raised, time) {
+	const ground = (dx) => y - Math.sqrt(1 - dx * dx) * r;
+	const size = r * 0.72;
+
+	// Pole and flag
+	const px = x + r * 0.2, foot = ground(0.2) + r * 0.05, top = foot - r * 1.2;
+	ctx.lineCap = 'round';
+	ctx.strokeStyle = '#d8d4c8';
+	ctx.lineWidth = Math.max(1.5, r * 0.035);
+	ctx.beginPath(); ctx.moveTo(px, foot); ctx.lineTo(px, top); ctx.stroke();
+	if (raised > 0) {
+		const width = r * 0.84, height = width * 2 / 3, slices = 32;
+		const hoist = top + (1 - raised) * (r * 1.1 - height);
+		const wave = (i) => Math.sin(i * 0.22 - time * 0.16) * r * 0.035 * (i / slices);
+		ctx.globalAlpha = Math.min(1, raised * 3);
+		for (let i = 0; i < slices; i++) {
+			const at = px + i * width / slices, dy = wave(i);
+			ctx.drawImage(flag, i * 9, 0, 9, 192, at, hoist + dy, width / slices + 0.6, height);
+			// Folds: darker where the cloth turns away
+			ctx.fillStyle = `rgba(7, 7, 12, ${0.13 + 0.13 * Math.cos(i * 0.22 - time * 0.16)})`;
+			ctx.fillRect(at, hoist + dy, width / slices, height);
+		}
+		ctx.globalAlpha = 1;
+	}
+
+	// Astronaut: one hand on the pole, the other waving. Units are its height.
+	ctx.save();
+	ctx.translate(x - r * 0.2, ground(-0.2) + size * 0.04);
+	ctx.scale(size, size);
+	const pole = 0.4 * r / size, hand = Math.sin(time * 0.1) * 0.06;
+	const limbs = new Path2D(`M-.1-.3L-.13-.04M.1-.3L.13-.04M.17-.5L${pole}-.46M-.17-.5L-.34-.58L${-0.4 + hand}-.8`);
+	const body = new Path2D();
+	body.roundRect(-0.21, -0.6, 0.42, 0.36, 0.1);
+	const pack = new Path2D();
+	pack.roundRect(-0.27, -0.64, 0.54, 0.34, 0.08);
+	ctx.lineJoin = 'round';
+	ctx.fillStyle = '#8f8a7c';
+	ctx.fill(pack);
+	for (const [color, width] of [['#07070c', 0.2], ['#f4f1e8', 0.14]]) {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = width;
+		ctx.stroke(limbs);
+	}
+	ctx.fillStyle = '#f4f1e8';
+	ctx.fill(body);
+	ctx.fillStyle = GOLD;
+	ctx.fillRect(-0.1, -0.47, 0.2, 0.1);
+	ctx.fillStyle = '#07070c';
+	ctx.beginPath(); ctx.arc(0, -0.78, 0.25, 0, TURN); ctx.fill();
+	ctx.fillStyle = '#f4f1e8';
+	ctx.beginPath(); ctx.arc(0, -0.78, 0.22, 0, TURN); ctx.fill();
+	ctx.fillStyle = '#1c1a26';
+	ctx.beginPath(); ctx.ellipse(0, -0.77, 0.165, 0.135, 0, 0, TURN); ctx.fill();
+	ctx.strokeStyle = GOLD;
+	ctx.lineWidth = 0.035;
+	ctx.beginPath(); ctx.ellipse(0, -0.77, 0.11, 0.08, 0, Math.PI, Math.PI * 1.5); ctx.stroke();
+	ctx.restore();
 }
 
 /* Route: a trajectory from planet to planet */
@@ -267,7 +382,11 @@ function drawRoute() {
 
 	STOPS.forEach((p, i) => {
 		const [sprite, r, ringed] = WORLDS[i];
-		drawPlanet(ctx, sprite, sx(p), sy(p), r * cam.zoom * (narrow ? 0.95 : 1), ringed);
+		const size = r * cam.zoom * (narrow ? 0.95 : 1);
+		drawPlanet(ctx, sprite, sx(p), sy(p), size, ringed);
+		// The flag goes up on arrival
+		const raised = Math.min(1, Math.max(0, (shown - i + 0.35) * 4));
+		drawAstronaut(ctx, sx(p), sy(p), size, FLAGS[i], raised, clock);
 	});
 }
 request();
