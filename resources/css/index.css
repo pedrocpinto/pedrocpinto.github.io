@@ -1,289 +1,108 @@
-body{
-   background-color: #30363d;
-   font-family: Consolas, monaco, monospace;
-   padding: 0 5rem 0 5rem
-  }
-  .main-page-header{
-    width: 100%;
-    height: 150px;
-  
-    text-align: center;
-    color: white;
-    display: flex;
-      flex-direction: row;
-      justify-content: center;
-
-  }
-
-  .content-holder{
-    background-color: #30363d;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-      justify-content: space-evenly;
-  }
-
-  .cv-maincontent-block{
-    display: flex;
-    flex-direction:column; 
-    border-radius: 1rem;
-    color: black;
-    background-color: lightgrey;
-    margin-bottom: 2rem;
-  }
-  .profile-profession{
-    font-size: 28px;
-  }
-  
-  .timeline-card-holder{
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-items: center;
-    
-  }
-  .timeline-card{
-    width: 500px;
-    min-height: 50px;
-    padding: 0 5px 0 5px;
-    box-shadow:rgba(36, 37, 38, 0.04) 4px 4px 15px 0px
-
-  }
-  .timeline-event{
-      font-family: "Lucida Console", "Courier New", monospace;
-  }
-
-  .timeline-group{
-    margin-bottom: 2rem;
-  }
-
-  .skills-cards-holder{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  .skills-card{
-    background-color: #f5f5f5;
-    border-radius: 10px;
-    width: 200px;
-    min-height: 50px;
-    padding: 0 5px 0 5px;
-    margin: 0 5px 0 5px;
-    color: black;
-    font-weight: bold;
-    display: flex;
-    flex-direction: row;
-    flex-grow: 1;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 1rem;
-    box-shadow: 0 3px 3px rgba(0,0,0,0.2);
-    text-shadow: 0px 2px 3px rgba(0,0,0,0.3);
-  }
-
-  .skills-card:hover{
-    cursor: pointer;
-    transform: scale(1.2);
-     transition: transform .1s
-  }
-
-  .skill-description{
-    display: none;
-  }
-
-  .professional-company{
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-  }
-
-  .profile-holder{
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    background-color: steelblue;
-    padding-left: 10px;
-    box-shadow: 0 3px 3px rgb(0 0 0 / 20%);
-  
-  }
-  .profile-photo{
-    background-color: red;
-    max-width: 170px;
-    width: 100%;
-    height: auto;
-    margin-right: 2rem;
-    padding: 1rem;
-    background: linear-gradient(to left, white, salmon);
-    padding: 3px;
-  }
-  
-  .profile-name{
-    border-bottom:1px solid white;
-    padding: 0 1rem 0 1rem;
-  }
-  .skills-image{
-    max-width: 80px;
-  }
-
-  .contact{
-    text-decoration: none;
-  }
-  .contacts-holder{
-    display: flex;
-    flex-direction: column;
-    padding-right: 10px;
-  }
-  .contact-image
-  {
-    max-width: 30px;
-  }
-  .contact-image:hover{
-    opacity: 0.5;
-  }
-  .profile-personal-info{
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 50px;
-    margin: 0 4rem 0 4rem;
-  }
-  .content-timeline{
-    flex-grow:13;
-    min-width: 600px;
-  }
-  .skills-holder{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    max-width: 100%;
-    color: steelblue;
-  }
-  .skills-header{
-    width: 100%;
-    padding: 1rem;
-  background: linear-gradient(to right, white, steelblue);
-  padding: 3px;
-  }
-  .skills-holder .container{
-    width: 100%
-  }
-  .range-date{
-    color: black;
-  }
-  * {
-  box-sizing: border-box;
+:root {
+	--coral: #ff7d6b;
+	--night: #14173a;
+	--sky: #cbd6ff;
+	--pad: clamp(1.25rem, 4vw, 4rem);
 }
 
-/* The actual timeline (the vertical ruler) */
-.timeline {
-  position: relative;
-  max-width: 1200px;
-  margin: 0 auto;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+	background: var(--night);
+	color: var(--night);
+	font: 400 1.125rem/1.5 Overpass, "Segoe UI", Ubuntu, sans-serif;
 }
 
-/* The actual timeline (the vertical ruler) */
-.timeline::after {
-  content: '';
-  position: absolute;
-  width: 6px;
-  background-color: #474e5d;
-  top: 0;
-  bottom: 0;
-  margin-left: -3px;
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+a:hover { text-decoration-thickness: 4px; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+h1, h2, dd, footer a { font-weight: 900; letter-spacing: -0.04em; line-height: 0.9; }
+
+/* Hero */
+.hero {
+	position: relative;
+	display: grid;
+	grid-template-rows: 1fr auto;
+	min-height: 100vh;
+	min-height: 100svh;
+	padding: var(--pad);
+	overflow: hidden;
+	background: var(--coral);
 }
 
-/* Container around content */
-.content-timeline .container {
-  padding: 10px 40px;
-  position: relative;
-  background-color: inherit;
+.hero > * { position: relative; }
+.hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+h1 { z-index: 1; font-size: min(25vw, 41vh); pointer-events: none; }
+
+.hero > .photo {
+	position: absolute;
+	right: calc(var(--pad) + 2vw);
+	bottom: calc(var(--pad) + 4vh);
+	width: min(29vw, 50vh);
+	height: auto;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+	clip-path: ellipse(47% 47%);
 }
 
-/* The circles on the timeline */
-.content-timeline .container::after {
-  content: '';
-  position: absolute;
-  width: 25px;
-  height: 25px;
-  right: -17px;
-  background-color: white;
-  border: 4px solid salmon;
-  top: 15px;
-  border-radius: 50%;
-  z-index: 1;
+.hero-foot { z-index: 1; max-width: 60%; font-size: 1.375rem; font-weight: 600; }
+.hero-foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 0.75rem; }
+
+/* Journey */
+.journey { position: relative; background: var(--night); color: #fff; }
+
+.map { position: absolute; inset: 0; }
+
+.map canvas {
+	position: sticky;
+	top: 0;
+	display: block;
+	width: 100%;
+	height: 100vh;
+	height: 100svh;
 }
 
-/* Place the container to the left */
-.content-timeline .left {
-  left: 0;
+.stops { position: relative; overflow: clip; list-style: none; }
+
+.stops > li {
+	display: flex;
+	align-items: center;
+	min-height: 100vh;
+	min-height: 100svh;
+	padding: var(--pad);
 }
 
-/* Add arrows to the right container (pointing left) */
-.content-timeline .right::before {
-  content: " ";
-  height: 0;
-  position: absolute;
-  top: 22px;
-  width: 0;
-  z-index: 1;
-  left: 30px;
-  border: medium solid white;
-  border-width: 10px 10px 10px 0;
-  border-color: transparent #f5f5f5 transparent transparent;
-}
+.stop { max-width: 40rem; padding: 1.5rem 1.5rem 1.5rem 0; background: var(--night); box-shadow: 0 0 3rem 3rem var(--night); }
+.stop h2 { margin: 0.5rem 0 1.5rem; font-size: clamp(3.5rem, 6.5vw, 6rem); color: var(--coral); }
+.stop .dates { font-size: 1.375rem; font-weight: 600; }
+.stop .title { max-width: 30rem; margin-bottom: 0.5rem; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.roles { margin-bottom: 1rem; list-style: none; }
+.roles li + li { margin-top: 0.75rem; }
+.roles span { display: block; }
+.roles .title { margin-bottom: 0; }
 
-/* Fix the circle for containers on the right side */
-.content-timeline .right::after {
-  left: -16px;
-}
+/* Skills */
+.skills { padding: clamp(4rem, 10vw, 9rem) var(--pad); background: var(--sky); }
+.skills h2 { margin-bottom: 3.5rem; font-size: 1.75rem; letter-spacing: -0.02em; }
+.skills dl { display: grid; gap: 2.5rem; }
+.skills dl > div { display: grid; grid-template-columns: 9rem 1fr; align-items: baseline; }
+.skills dt { font-size: 1.25rem; font-weight: 600; }
+.skills dd { display: flex; flex-wrap: wrap; gap: 0 0.4em; font-size: clamp(2.5rem, 6.5vw, 6rem); line-height: 1; }
 
-/* The actual content */
-.content-timeline .content {
-  padding: 20px 30px;
-  background-color: #f5f5f5;
-  position: relative;
-}
+/* Footer */
+footer { padding: clamp(4rem, 10vw, 9rem) var(--pad); background: var(--coral); }
+footer a { font-size: clamp(3.5rem, 14vw, 13rem); text-decoration: none; }
+footer a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
 
-.timeline-header{
-  color: steelblue;
- padding: 1rem;
-  background: linear-gradient(to right, white, steelblue);
-  padding: 3px;
-}
-
-/* Media queries - Responsive page on screens less than 600px wide */
-@media screen and (max-width: 600px) {
-  .profile-name{
-    font-size: 1.5em;
-    border-top: 1px solid black;
-  }
-  .content-timeline .timeline::after {
-    left: 31px;
-  }
- .content-timeline  .container {
-    width: 100%;
-    padding-left: 70px;
-    padding-right: 25px;
-  }
- .content-timeline  .container::before {
-    left: 60px;
-    border: medium solid white;
-    border-width: 10px 10px 10px 0;
-    border-color: transparent white transparent transparent;
-  }
-  .content-timeline .left::after, .right::after {
-    left: 15px;
-  }
-  .content-timeline .right {
-    left: 0%;
-  }
-  .skills-card{
-      width: 80%;
-  }
+@media (max-width: 44rem) {
+	h1 { font-size: 31vw; }
+	.hero > .photo { width: min(52vw, 25vh); right: 12vw; bottom: 15rem; }
+	.hero-foot { max-width: none; font-size: 1.1875rem; }
+	.stops > li { align-items: flex-end; padding-bottom: 3rem; }
+	.stop { padding-right: 0; }
+	.stop h2 { font-size: 12.5vw; }
+	.stop .title { font-size: 1.25rem; }
+	.skills dl > div { grid-template-columns: 1fr; }
 }

@@ -1,128 +1,86 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<title>Pedro Pinto</title>
-		<link rel="stylesheet" href="resources/css/index.css">
-	</head>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Pedro Pinto</title>
+	<meta name="description" content="Pedro Pinto, Senior Software Engineer at Sword Health.">
+	<meta name="theme-color" content="#ff7d6b">
+	<meta property="og:title" content="Pedro Pinto">
+	<meta property="og:description" content="Senior Software Engineer at Sword Health.">
+	<meta property="og:type" content="profile">
+	<meta property="og:url" content="https://pedrocpinto.github.io/">
+	<meta property="og:image" content="https://pedrocpinto.github.io/img/profilePhoto.jpg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;900&display=swap">
+	<link rel="stylesheet" href="resources/css/index.css">
+	<script src="resources/javascript/index.js" defer></script>
+</head>
 <body>
-	<div class="main-page-header">
-		<div class="profile-holder">
-			<img class="profile-photo" src="img/profilePhoto.jpg"></img>
-			<div class="profile-personal-info">
-				<span class="profile-name">Pedro Pinto</span>
-				<span class="profile-profession">Software Engineer</span>	
-			</div>
-			<div class="contacts-holder">
-					<a class="contact" href="mailto: pedro1pinto2@hotmail.com" target="_blank">
-						<img class="contact-image mail" alt="mail" src="img/mail.png">
-					</a>	
-					<a class="contact" href="https://www.linkedin.com/in/jpedropinto/" target="_blank">
-						<img class="contact-image" alt="linkeidn" src="img/linkedin.png">
-					</a>		
-					<a class="contact" href="https://github.com/pedrocpinto" target="_blank">
-						<img class="contact-image" alt="github" src="img/github.png">
-					</a>				
-				</div>	
-		
+	<header class="hero">
+		<canvas id="hero-map" aria-hidden="true"></canvas>
+		<h1>Pedro<br>Pinto</h1>
+		<img class="photo" src="img/profilePhoto.jpg" alt="Portrait of Pedro Pinto" width="720" height="900">
+		<div class="hero-foot">
+			<p>Senior Software Engineer at <a href="https://swordhealth.com">Sword Health</a></p>
+			<nav aria-label="Contact">
+				<a href="mailto:pedro1pinto2@hotmail.com">Email</a>
+				<a href="https://www.linkedin.com/in/jpedropinto/">LinkedIn</a>
+				<a href="https://github.com/pedrocpinto">GitHub</a>
+			</nav>
 		</div>
-		
-	</div>
-	<div class="content-holder">
-		<h3 class="timeline-header"> Timeline </h3>
-		<div class="content-timeline">
-			<div class="timeline">
-				<div class="container right timeline-event">
-					<div class="content">
-					  <h2 class="range-date">oct 2021 - present</h2>
-					  <p>Full stack developer</p>
-					  <p>Sword Health - Remote</p>
-					</div>
-				</div>
-				<div class="container right timeline-event">
-				  <div class="content">
-					<h2 class="range-date">feb 2019 - oct 2021</h2>
-					<p>Software Engineer</p>
-					<p>Bosch Car Multimedia - Braga</p>
-				  </div>
-				</div>
-				<div class="container right timeline-event">
-				  <div class="content">
-					<h2 class="range-date">2013 - 2018</h2>
-					<p>Mestrado Integrado em Engenharia e Gestão de Sistemas de Informação</p>
-					<p>Universidade do Minho - Guimarães</p>
-				  </div>
-				</div>
-			  </div>
-		</div>
-		
-		</div>	
-		<div class="skills-holder timeline-group">
-			
-			<h3 class="skills-header">Skills</h3>
-			
-			<div class="container">
-				<div class="container-inner">
-					<div class="items-list-holder  timeline-card-holder">
-						<div class="skills-cards-holder">
-							<div id="golang-skills-card" class="skills-card">
-								<a class="skills-link" href="https://go.dev" target="_blank">
-									<img class="skills-image" alt="golang" src="img/golang.png">
-								</a>
-								<div class="skill-description"> Laravel </div>
-							</div>
-							<div id="laravel-skills-card" class="skills-card">
-								<a class="skills-link" href="https://laravel.com" target="_blank">
-									<img class="skills-image" alt="laravel" src="img/laravel.png">
-								</a>
-								<div class="skill-description"> Laravel </div>
-							</div>	
-							<div id="php-skills-card" class="skills-card">
-								<a class="skills-link" href="https://www.php.net/" target="_blank">
-									<img class="skills-image" alt="php" src="img/php.png">
-								</a>
-								<div class="skill-description"> PHP </div>
-							</div>	
-							<div id="mysql-skills-card" class="skills-card">
-								<a class="skills-link" href="https://www.mysql.com/" target="_blank">
-									<img class="skills-image" alt="mysql" src="img/mysql.png">
-								</a>
-								<div class="skill-description"> MySQL </div>
-							</div>				
-							<div id="javacsript-skills-card" class="skills-card">
-								<a class="skills-link" href="https://www.w3schools.com/js/" target="_blank">
-									<img class="skills-image" alt="laravel" src="img/javascript.png">
-								</a>
-								<div class="skill-description"> Javascript </div>
-							</div>
-							<div id="vuejs-skills-card" class="skills-card">
-								<a class="skills-link" href="https://vuejs.org" target="_blank">
-									<img class="skills-image" alt="VueJs" src="img/vuejs.png">
-								</a>
-								<div class="skill-description"> Javascript </div>
-							</div>		
-							<div id="html-skills-card" class="skills-card">
-								<a class="skills-link" href="https://www.w3schools.com/html/" target="_blank">
-									<img class="skills-image" alt="html" src="img/html.png">
-								</a>
-								<div class="skill-description"> pedro</div>
-							</div>	
-							<div id="css-skills-card" class="skills-card">
-								<a class="skills-link" href="https://www.w3schools.com/css/" target="_blank">
-									<img class="skills-image" alt="css" src="img/css.png">
-								</a>
-								<div class="skill-description"> CSS </div>
-							</div>	
-							<div id="sass-skills-card" class="skills-card">
-								<a class="skills-link" href="https://sass-lang.com/" target="_blank">
-									<img class="skills-image" alt="sass" src="img/sass.png">
-								</a>
-								<div class="skill-description"> SASS </div>
-							</div>	
-						</div>
-					</div>	
-				</div>
-			</div>
-	</div>
+	</header>
 
+	<main>
+		<section class="journey" aria-label="Career and education">
+			<div class="map"><canvas id="route-map" aria-hidden="true"></canvas></div>
+			<ol class="stops">
+				<li>
+					<div class="stop">
+						<p class="dates">2013 – 2018</p>
+						<h2>Universidade do Minho</h2>
+						<p class="title">Integrated Master’s in Engineering and Management of Information Systems</p>
+						<p>Guimarães</p>
+					</div>
+				</li>
+				<li>
+					<div class="stop">
+						<p class="dates">Feb 2019 – Oct 2021</p>
+						<h2>Bosch Car Multimedia</h2>
+						<ul class="roles">
+							<li><span class="title">Software Engineer</span> <span>Nov 2019 – Oct 2021</span></li>
+							<li><span class="title">Intern</span> <span>Feb 2019 – Nov 2019</span></li>
+						</ul>
+						<p>Braga</p>
+					</div>
+				</li>
+				<li>
+					<div class="stop">
+						<p class="dates">Oct 2021 – present</p>
+						<h2>Sword Health</h2>
+						<ul class="roles">
+							<li><span class="title">Senior Software Engineer</span> <span>Jan 2026 – present</span></li>
+							<li><span class="title">Full Stack Developer</span> <span>Oct 2021 – Jan 2026</span></li>
+						</ul>
+						<p>Remote</p>
+					</div>
+				</li>
+			</ol>
+		</section>
+
+		<section class="skills" aria-labelledby="skills">
+			<h2 id="skills">What I work with</h2>
+			<dl>
+				<div><dt>Backend</dt><dd><span>Go</span> <span>PHP</span> <span>Laravel</span></dd></div>
+				<div><dt>Data</dt><dd><span>MySQL</span></dd></div>
+				<div><dt>Frontend</dt><dd><span>JavaScript</span> <span>Vue</span> <span>HTML</span> <span>CSS</span> <span>Sass</span></dd></div>
+			</dl>
+		</section>
+	</main>
+
+	<footer>
+		<a href="mailto:pedro1pinto2@hotmail.com">Say hello</a>
+	</footer>
 </body>
 </html>
