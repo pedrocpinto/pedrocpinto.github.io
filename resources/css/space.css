@@ -1,0 +1,29 @@
+/* Deep space theme: loaded after index.css, only changes colours and the portrait's shape */
+:root {
+	--coral: #f5b82e;
+	--night: #07070c;
+	--sky: #ffeab8;
+	--done: #2fbf71;
+}
+
+.hero, footer { background: var(--night); color: #fff; }
+.hero > :is(.photo, .air) { position: absolute; width: min(22vw, 38vh); right: calc(var(--pad) + 5vw); bottom: 24vh; aspect-ratio: 1; object-position: 50% 12%; }
+/* Lit by the sun at the lower right, night on the far side, with a thin glowing atmosphere */
+.air {
+	border-radius: 50%;
+	box-shadow:
+		inset -3px -3px 5px rgba(255, 240, 200, 0.9),
+		inset -10px -10px 22px rgba(245, 184, 46, 0.55),
+		inset 16px 16px 38px rgba(7, 7, 12, 0.85),
+		6px 6px 34px rgba(245, 184, 46, 0.5);
+	pointer-events: none;
+}
+.stop h2, .hello { color: var(--coral); }
+.work { background: #fff; }
+/* Dark outline, so yellow symbols stand out on gold */
+.team :is(.sign, .mover) { filter: drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 1px var(--night)); }
+.log .bad { color: #ff7a66; }
+
+@media (max-width: 44rem) {
+	.hero > :is(.photo, .air) { position: absolute; width: min(44vw, 21vh); right: 14vw; bottom: 17rem; }
+}

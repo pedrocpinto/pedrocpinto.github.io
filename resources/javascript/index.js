@@ -161,7 +161,11 @@ function drawRoute() {
 		}
 		ctx.stroke();
 	};
-	ctx.strokeStyle = CORAL;
+	// Faint behind the text (on the left, or below on phones), full colour towards the current stop
+	const fade = narrow ? ctx.createLinearGradient(0, h * 0.55, 0, h * 0.4) : ctx.createLinearGradient(w * 0.42, 0, w * 0.6, 0);
+	fade.addColorStop(0, `${CORAL}38`);
+	fade.addColorStop(1, CORAL);
+	ctx.strokeStyle = fade;
 	ctx.lineCap = 'round';
 	ctx.lineWidth = 3;
 	ctx.setLineDash([2, 12]);
@@ -218,3 +222,214 @@ watcher.observe(hero);
 watcher.observe(map);
 addEventListener('scroll', request, { passive: true });
 addEventListener('resize', request);
+
+/* Ticker: eight copies, and the CSS animation moves by exactly one */
+const track = document.querySelector('.track');
+if (!calm.matches) {
+	const list = track.firstElementChild;
+	for (let i = 1; i < 8; i++) {
+		const copy = list.cloneNode(true);
+		copy.setAttribute('aria-hidden', 'true');
+		track.append(copy);
+	}
+	track.classList.add('running');
+}
+
+/* Delivery steps: three in view, rolling up to the release */
+const steps = document.querySelector('.steps');
+
+// Runs `play` with a scheduler while `element` is on screen, and `reset` when it leaves.
+function whileVisible(element, play, reset) {
+	let timers = [];
+	const stop = () => {
+		timers.forEach(clearTimeout);
+		timers = [];
+		reset();
+	};
+	const start = () => {
+		stop();
+		play((ms, run) => timers.push(setTimeout(run, ms)), start);
+	};
+	new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(element);
+}
+
+if (!calm.matches) {
+	const items = [...steps.children];
+	const crew = document.querySelector('.crew');
+	const BEAT = 1800;
+	const WORK = 1100;
+	const release = 500 + BEAT * (items.length - 1);
+
+	const pipeline = steps.parentElement;
+	const rocket = document.querySelector('.rocket');
+
+	// Leaves a puff of smoke at the tail, which is the emoji's lower left corner.
+	const puff = () => {
+		const from = pipeline.getBoundingClientRect(), box = rocket.getBoundingClientRect();
+		const smoke = document.createElement('span');
+		smoke.className = 'puff';
+		smoke.style.left = `${box.left - from.left + box.width * 0.2}px`;
+		smoke.style.top = `${box.top - from.top + box.height * 0.85}px`;
+		pipeline.append(smoke);
+		const dx = -8 - Math.random() * 18, dy = 4 + Math.random() * 16;
+		smoke.animate([
+			{ transform: 'scale(0.5)', opacity: 0.95 },
+			{ transform: `translate(${dx}px, ${dy}px) scale(${1.6 + Math.random()})`, opacity: 0 },
+		], { duration: 900 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => smoke.remove();
+	};
+
+	const progress = document.createElement('span');
+	progress.className = 'progress';
+	progress.setAttribute('aria-hidden', 'true');
+	const marks = items.map(() => progress.appendChild(document.createElement('i')));
+	pipeline.append(progress);
+
+	const centre = (index) => {
+		steps.style.setProperty('--now', index);
+		items.forEach((item, i) => {
+			item.classList.toggle('now', i === index);
+			item.classList.toggle('near', Math.abs(i - index) === 1);
+		});
+	};
+	const finish = (index) => [items[index], marks[index]].forEach((el) => el.classList.add('on'));
+
+	steps.classList.add('live');
+	whileVisible(pipeline, (at, again) => {
+		at(200, () => {
+			crew.classList.add('out');
+			steps.classList.add('rolling');
+		});
+		items.slice(0, -1).forEach((_, i) => {
+			at(500 + i * BEAT, () => crew.classList.add('working'));
+			at(500 + i * BEAT + WORK, () => {
+				finish(i);
+				crew.classList.remove('working');
+			});
+			at(500 + i * BEAT + WORK + 150, () => centre(i + 1));
+		});
+		at(release, () => {
+			finish(items.length - 1);
+			[steps, progress].forEach((el) => el.classList.add('released'));
+			crew.classList.add('aboard');
+		});
+		at(release + 1200, () => steps.classList.add('launched'));
+		for (let ms = 500; ms < 1200; ms += 110) at(release + ms, puff);
+		for (let ms = 1200; ms < 2550; ms += 35) at(release + ms, puff);
+		at(release + 4700, () => steps.classList.add('reset'));
+		at(release + 5200, again);
+	}, () => {
+		steps.classList.remove('rolling', 'released', 'launched', 'reset');
+		progress.classList.remove('released');
+		[...items, ...marks].forEach((el) => el.classList.remove('on'));
+		crew.classList.remove('out', 'working', 'aboard');
+		centre(0);
+	});
+}
+
+/* Troubleshooting log */
+if (!calm.matches) {
+	const list = document.querySelector('.log ul');
+	const lens = document.querySelector('.lens');
+	const ROUTINE = ['request completed', 'message published', 'job finished', 'cache refreshed', 'health check passed'];
+	let next = 0;
+
+	const write = (level, text, state = '') => {
+		const line = document.createElement('li');
+		const tag = document.createElement('b');
+		tag.textContent = level;
+		line.className = state;
+		line.append(tag, ` ${text}`);
+		list.append(line);
+		list.firstElementChild.remove();
+		[...list.children].forEach((item) => item.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }));
+		return line;
+	};
+	const routine = () => write('INFO', ROUTINE[next++ % ROUTINE.length]);
+
+	whileVisible(list.parentElement, (at, again) => {
+		let broken;
+		for (let i = 0; i < 5; i++) at(500 + i * 450, routine);
+		at(2750, () => { broken = write('ERROR', 'request timed out', 'bad'); });
+		at(3200, routine);
+		at(3650, routine);
+		at(4300, () => {
+			const text = document.createRange();
+			text.selectNodeContents(broken);
+			const end = text.getBoundingClientRect().right - list.parentElement.getBoundingClientRect().left;
+			lens.style.setProperty('--col', `${Math.min(end + 10, list.parentElement.clientWidth - 48)}px`);
+			lens.style.setProperty('--row', `${broken.offsetTop - list.offsetTop}px`);
+			lens.classList.add('looking');
+		});
+		at(6300, () => {
+			broken.className = 'fixed';
+			broken.firstChild.textContent = 'OK';
+			broken.lastChild.textContent = ' issue resolved';
+		});
+		at(7300, () => lens.classList.remove('looking'));
+		at(8300, again);
+	}, () => lens.classList.remove('looking'));
+}
+
+/* Refinement: comments come in and the initiative gets clearer */
+if (!calm.matches) {
+	const refine = document.querySelector('.refine');
+	const lines = [...refine.querySelectorAll('.card li')];
+	const notes = [...refine.querySelectorAll('.notes li')];
+
+	refine.classList.add('playing');
+	whileVisible(refine, (at, again) => {
+		notes.forEach((note, i) => {
+			at(900 + i * 1500, () => note.classList.add('said'));
+			at(1600 + i * 1500, () => lines[i].classList.add('clear'));
+		});
+		at(5300, () => refine.classList.add('ready'));
+		at(8500, again);
+	}, () => {
+		refine.classList.remove('ready');
+		notes.forEach((note) => note.classList.remove('said'));
+		lines.forEach((line) => line.classList.remove('clear'));
+	});
+}
+
+/* Teamwork: each relationship has its own kind of exchange */
+if (!calm.matches) {
+	const team = document.querySelector('.team');
+	const links = [...team.querySelectorAll('.link')];
+	const people = [...team.querySelectorAll('.person:not(.me)')];
+	const signs = [...team.querySelectorAll('.sign')];
+	const movers = [...team.querySelectorAll('.mover')];
+	const [idea, reply, book, chat] = movers;
+	const ME = [210, 106], PEERS = [55, 56], NEWCOMERS = [210, 226], OTHERS = [365, 56], HALFWAY = [132, 81];
+
+	const fly = (mover, from, to) => {
+		const place = ([x, y]) => `translate(${x}px, ${y}px)`;
+		mover.animate([
+			{ transform: place(from), opacity: 0 },
+			{ opacity: 1, offset: 0.2 },
+			{ opacity: 1, offset: 0.85 },
+			{ transform: place(to), opacity: 0 },
+		], { duration: 900, easing: 'ease-in-out' });
+	};
+	const connect = (i) => [links[i], people[i]].forEach((item) => item.classList.add('lit'));
+	const show = (i) => signs[i].classList.add('lit');
+
+	team.classList.add('playing');
+	whileVisible(team, (at, again) => {
+		// Peers: both sides bring something
+		at(500, () => { fly(idea, ME, HALFWAY); fly(reply, PEERS, HALFWAY); });
+		at(1300, () => { connect(0); show(0); });
+		// Newcomers: get help, bring a fresh idea back, and grow
+		at(2600, () => fly(book, ME, NEWCOMERS));
+		at(3500, () => fly(reply, NEWCOMERS, ME));
+		at(4300, () => { connect(1); show(1); });
+		// Other teams: back and forth until aligned
+		at(6000, () => fly(chat, ME, OTHERS));
+		at(6900, () => fly(chat, OTHERS, ME));
+		at(7800, () => fly(chat, ME, OTHERS));
+		at(8600, () => { connect(2); show(2); });
+		at(11400, again);
+	}, () => {
+		[...links, ...people, ...signs].forEach((item) => item.classList.remove('lit'));
+		movers.forEach((mover) => mover.getAnimations().forEach((animation) => animation.cancel()));
+	});
+}
